@@ -5,8 +5,7 @@ skinparam packageStyle rectangle
 skinparam actorStyle awesome
 skinparam usecase {
   BackgroundColor #F5F8FC
-  BorderColor #0000ff
-  
+  BorderColor #4A6FA5
 }
 
 ' ---------- Actors (left: people who use the system) ----------
@@ -17,9 +16,8 @@ actor "Race Organizer" as Organizer
 actor "Smart Bike" as Bike <<device>>
 actor "Health API" as HealthAPI <<external system>>
 actor "Content Manager" as ContentMgr
-actor "Moderator" as Moderator
 
-' An organizer is a rider with extra rights (and may also ride)
+' Generalization (hollow triangle): an organizer is a rider with extra rights
 Organizer --|> Rider
 
 rectangle "Online Cycling System" {
@@ -32,27 +30,23 @@ rectangle "Online Cycling System" {
   usecase "Export ride summary" as UC_Export
   usecase "Communicate with riders" as UC_Chat
   usecase "Update tours and\npro rider logs" as UC_Content
-  usecase "Moderate communication" as UC_Moderate
+  usecase "Report rider" as UC_Report
 }
 
-' ---------- Rider ----------
-Rider --> UC_Ride
-Rider --> UC_Race
-Rider --> UC_Friend
-Rider --> UC_Share
-Rider --> UC_Export
-Rider --> UC_Chat
+' ---------- Associations (plain lines): actor takes part in use case ----------
+Rider -- UC_Ride
+Rider -- UC_Race
+Rider -- UC_Friend
+Rider -- UC_Share
+Rider -- UC_Export
+Rider -- UC_Chat
+Rider -- UC_Report
 
-' ---------- Race Organizer ----------
-Organizer --> UC_Organize
+Organizer -- UC_Organize
 
-' ---------- Secondary actors ----------
-UC_Ride --> Bike
-UC_Export --> HealthAPI
-
-' ---------- Company staff ----------
-UC_Content <-- ContentMgr
-UC_Moderate <-- Moderator
+UC_Ride -- Bike
+UC_Export -- HealthAPI
+UC_Content -- ContentMgr
 
 ' ---------- Include / extend ----------
 UC_Race ..> UC_Ride : <<include>>
