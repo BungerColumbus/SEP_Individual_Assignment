@@ -1,20 +1,19 @@
 @startuml use_case_diagram
-title Use case diagram - Online cycling racing system
 
 left to right direction
 skinparam packageStyle rectangle
 skinparam actorStyle awesome
 skinparam usecase {
   BackgroundColor #F5F8FC
-  BorderColor #4A6FA5
+  BorderColor #0000ff
+  
 }
 
 ' ---------- Actors (left: people who use the system) ----------
 actor "Rider" as Rider
 actor "Race Organizer" as Organizer
-actor "Gym" as Gym
 
-' ---------- Actors (right: company staff and external systems) ----------
+' ---------- Actors (right: external systems and company staff) ----------
 actor "Smart Bike" as Bike <<device>>
 actor "Health API" as HealthAPI <<external system>>
 actor "Content Manager" as ContentMgr
@@ -24,31 +23,16 @@ actor "Moderator" as Moderator
 Organizer --|> Rider
 
 rectangle "Online Cycling System" {
-
-  ' --- Riding ---
   usecase "Ride tour" as UC_Ride
-  usecase "Connect bike and screen" as UC_Connect
-  usecase "Record ride log" as UC_Log
   usecase "Race against a log\n(own, friend's or pro rider's)" as UC_Ghost
-
-  ' --- Multi-person race ---
-  usecase "Create race and\ninvite riders" as UC_CreateRace
-  usecase "Start race" as UC_StartRace
   usecase "Take part in race" as UC_Race
-
-  ' --- Social and data ---
-  usecase "Link / unlink friend" as UC_Friend
+  usecase "Organize race\n(create, invite, start)" as UC_Organize
+  usecase "Link with friend" as UC_Friend
   usecase "Share log with friend" as UC_Share
-  usecase "View top performances" as UC_Top
   usecase "Export ride summary" as UC_Export
-  usecase "Delete logs or account" as UC_Delete
   usecase "Communicate with riders" as UC_Chat
-
-  ' --- Company and B2B ---
-  usecase "Update tour collection" as UC_Tours
-  usecase "Manage pro rider logs" as UC_ProLogs
+  usecase "Update tours and\npro rider logs" as UC_Content
   usecase "Moderate communication" as UC_Moderate
-  usecase "Manage gym licence" as UC_GymLicence
 }
 
 ' ---------- Rider ----------
@@ -56,30 +40,21 @@ Rider --> UC_Ride
 Rider --> UC_Race
 Rider --> UC_Friend
 Rider --> UC_Share
-Rider --> UC_Top
 Rider --> UC_Export
-Rider --> UC_Delete
 Rider --> UC_Chat
 
 ' ---------- Race Organizer ----------
-Organizer --> UC_CreateRace
-Organizer --> UC_StartRace
-
-' ---------- Gym ----------
-Gym --> UC_GymLicence
+Organizer --> UC_Organize
 
 ' ---------- Secondary actors ----------
 UC_Ride --> Bike
 UC_Export --> HealthAPI
 
 ' ---------- Company staff ----------
-UC_Tours <-- ContentMgr
-UC_ProLogs <-- ContentMgr
+UC_Content <-- ContentMgr
 UC_Moderate <-- Moderator
 
 ' ---------- Include / extend ----------
-UC_Ride ..> UC_Connect : <<include>>
-UC_Ride ..> UC_Log : <<include>>
 UC_Race ..> UC_Ride : <<include>>
 UC_Ghost ..> UC_Ride : <<extend>>
 
