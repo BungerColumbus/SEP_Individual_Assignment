@@ -1,0 +1,89 @@
+@startuml component_diagram_phone
+
+top to bottom direction
+skinparam componentStyle uml2
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 50
+
+' Notation:
+'   Interface -- Component    : the component PROVIDES the interface (lollipop)
+'   Component ..> Interface   : the component REQUIRES (uses) the interface
+
+package "Phone app (Godot)" as Phone {
+
+  package "Client layer" as P_CL {
+    component "Display" as Display
+  }
+
+  package "Application layer" as P_AL {
+    component "Use Case Controller" as Controller
+    interface "IAppControl" as IAppControl
+  }
+
+  package "Domain services layer" as P_DL {
+    component "Ride Simulation" as RideSim
+    component "Performance Tracking" as Tracking
+    component "PVE Racing" as PVE
+    interface "IRideState" as IRideState
+    interface "ITracking" as ITracking
+    interface "IGhost" as IGhost
+  }
+
+  package "Infrastructure layer" as P_IL {
+    component "Bike Connection\n<<Godot plugin>>" as BikeConn
+    component "Server Connection" as ServerConn
+    component "TV Casting" as Casting
+    component "Health Export" as HealthExp
+    interface "IBike" as IBike
+    interface "IServerConnection" as IServerConn
+    interface "ICast" as ICast
+    interface "IHealthExport" as IHealthExport
+  }
+}
+
+' ---------- External systems ----------
+component "Servers\n(see diagram 2/2)" as Servers <<subsystem>>
+component "Smart Bike" as Bike <<external>>
+component "TV" as TV <<external>>
+component "Health API" as HealthAPI <<external>>
+interface "IRestAPI" as IRestAPI
+interface "IRaceChannel" as IRaceChannel
+interface "Bluetooth FTMS" as IFTMS
+interface "Chromecast / AirPlay" as IScreen
+interface "IHealthAPI" as IHealthAPI
+
+' ---------- Provided interfaces ----------
+IAppControl -- Controller
+IRideState -- RideSim
+ITracking -- Tracking
+IGhost -- PVE
+IBike -- BikeConn
+IServerConn -- ServerConn
+ICast -- Casting
+IHealthExport -- HealthExp
+IRestAPI -- Servers
+IRaceChannel -- Servers
+IFTMS -- Bike
+IScreen -- TV
+IHealthAPI -- HealthAPI
+
+' ---------- Required interfaces ----------
+Display ..> IAppControl
+Controller ..> IRideState
+Controller ..> ITracking
+Controller ..> IGhost
+Controller ..> IServerConn
+Controller ..> ICast
+Controller ..> IHealthExport
+RideSim ..> IBike
+Tracking ..> IRideState
+Tracking ..> IServerConn
+PVE ..> IServerConn
+BikeConn ..> IFTMS
+Casting ..> IScreen
+HealthExp ..> IHealthAPI
+ServerConn ..> IRestAPI
+ServerConn ..> IRaceChannel
+
+@enduml

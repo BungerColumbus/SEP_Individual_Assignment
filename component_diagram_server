@@ -1,0 +1,112 @@
+@startuml component_diagram_server
+
+top to bottom direction
+skinparam componentStyle uml2
+skinparam packageStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 50
+
+' Notation:
+'   Interface -- Component    : the component PROVIDES the interface (lollipop)
+'   Component ..> Interface   : the component REQUIRES (uses) the interface
+
+component "Client" as Phone <<subsystem>>
+
+package "Servers" as Servers {
+
+  package "Application layer" as S_AL {
+    component "API Gateway" as Gateway
+    interface "IRestAPI" as IRestAPI
+  }
+
+  package "Domain services layer" as S_DL {
+    component "Race Service" as RaceSvc
+    component "Rankings Service" as RankSvc
+    component "Content Service" as ContentSvc
+    component "Social Service" as SocialSvc
+    component "Chat Service" as ChatSvc
+    component "Moderation Service" as ModSvc
+    component "Account Service" as AccountSvc
+    component "Access Control" as AccessCtrl
+    component "Data Retention Service" as Retention
+    component "Subscription Service" as SubSvc
+
+    interface "IRaceChannel" as IRaceChannel
+    interface "IRaceAdmin" as IRaceAdmin
+    interface "IRankings" as IRankings
+    interface "IContent" as IContent
+    interface "IFriends" as IFriends
+    interface "IChat" as IChat
+    interface "IModeration" as IModeration
+    interface "IAccount" as IAccount
+    interface "IAccessCheck" as IAccessCheck
+    interface "ISubscription" as ISubscription
+  }
+
+  package "Infrastructure layer" as S_IL {
+    component "Event Bus" as Bus
+    component "Personal Data Store\n<<database>>" as PDS
+    component "Content Store\n<<database>>" as ContentStore
+    component "Payment Adapter" as PayAdapter
+    interface "IEvents" as IEvents
+    interface "IPersonalData" as IPersonalData
+    interface "IContentData" as IContentData
+    interface "IPayment" as IPayment
+  }
+}
+
+component "Payment Provider" as PayProvider <<external>>
+interface "IPaymentProvider" as IPaymentProvider
+
+' ---------- Provided interfaces ----------
+IRestAPI -- Gateway
+IRaceChannel -- RaceSvc
+IRaceAdmin -- RaceSvc
+IRankings -- RankSvc
+IContent -- ContentSvc
+IFriends -- SocialSvc
+IChat -- ChatSvc
+IModeration -- ModSvc
+IAccount -- AccountSvc
+IAccessCheck -- AccessCtrl
+ISubscription -- SubSvc
+IEvents -- Bus
+IPersonalData -- PDS
+IContentData -- ContentStore
+IPayment -- PayAdapter
+IPaymentProvider -- PayProvider
+
+' ---------- Required interfaces ----------
+Phone ..> IRestAPI
+Phone ..> IRaceChannel
+
+Gateway ..> IAccessCheck
+Gateway ..> IAccount
+Gateway ..> IContent
+Gateway ..> IFriends
+Gateway ..> IRaceAdmin
+Gateway ..> IRankings
+Gateway ..> IModeration
+Gateway ..> ISubscription
+
+RaceSvc ..> IAccessCheck
+RaceSvc ..> IChat
+RaceSvc ..> IEvents
+RankSvc ..> IEvents
+RankSvc ..> IPersonalData
+ContentSvc ..> IContentData
+SocialSvc ..> IAccessCheck
+SocialSvc ..> IPersonalData
+ChatSvc ..> IModeration
+ModSvc ..> IEvents
+ModSvc ..> IPersonalData
+AccountSvc ..> IPersonalData
+AccountSvc ..> IEvents
+AccessCtrl ..> IPersonalData
+Retention ..> IEvents
+Retention ..> IPersonalData
+SubSvc ..> IPayment
+SubSvc ..> IPersonalData
+PayAdapter ..> IPaymentProvider
+
+@enduml
